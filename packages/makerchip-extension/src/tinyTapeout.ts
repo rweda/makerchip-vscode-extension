@@ -338,7 +338,8 @@ async function openTtViews(panel: string, views: typeof TT_VIEWS, params: object
  * Progress (the one to watch).
  */
 async function showTtViews(panel: string, repo: string, sha: string, vga: boolean): Promise<void> {
-  await openTtViews(panel, TT_VIEWS.filter(v => vga || !v.vga), { repo, sha }, true);
+  // (Just `repo`, so a reloaded panel's views, re-created from their params, follow the latest commit, not this one.)
+  await openTtViews(panel, TT_VIEWS.filter(v => vga || !v.vga), { repo }, true);
   await vscode.commands.executeCommand('makerchip.busEmit', 'tt/run-start', { repo, sha }, undefined, undefined, panel);
   await ideIn(panel)('activateView', TT_VIEWS[0].mnemonic);
 }
