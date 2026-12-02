@@ -288,7 +288,7 @@ export function activate(ctx: vscode.ExtensionContext) {
   initMakerchipDir(context);  // Before anything touches the data folder.
   log('Makerchip extension activating...');
   logDevDiagnostics(context);
-  initTerms(context, getServerUrl);
+  initTerms(context, getServerUrl, () => void loadReferenceData());
   initRepoAuth(context);
 
   // Activation graph (see toolActivation.ts): gates tool availability so the Makerchip suite doesn't
@@ -369,19 +369,22 @@ export function activate(ctx: vscode.ExtensionContext) {
   refreshClaudeSkill();
 
   // Initialize resources (clone/update repos and install skills, incl. the composed Live Doc
-  // skill), once the terms are accepted (see terms.ts).
-  ensureTermsAccepted(true)
-    .then(accepted => { if (accepted) { return initializeResources(context, getServerUrl); } })
-    .catch(error => {
-      console.error('Failed to initialize Makerchip reference data:', error);
-    })
-    // ...then again once the detailed guidance files are on disk, because the skill body
-    // indexes them dynamically and the first pass may have found nothing to index. Only once
-    // initialization has settled: reconcileClaudeSkill indexes the skills directory by reading it,
-    // so overlapping the Live Doc fetch leaves the index missing Live Doc (the fetch loses that
-    // race every time). An index that silently omits one topic is worse than a missing one, which
-    // renderSkill has a fallback for.
-    .finally(refreshClaudeSkill);
+  // skill) once the terms are accepted: now if they have been, else on first acceptance (see
+  // terms.ts, which doesn't ask at startup).
+  if (termsAcceptedAt()) { void loadReferenceData(); }
+  function loadReferenceData(): Promise<void> {
+    return initializeResources(context, getServerUrl)
+      .catch(error => {
+        console.error('Failed to initialize Makerchip reference data:', error);
+      })
+      // ...then again once the detailed guidance files are on disk, because the skill body
+      // indexes them dynamically and the first pass may have found nothing to index. Only once
+      // initialization has settled: reconcileClaudeSkill indexes the skills directory by reading it,
+      // so overlapping the Live Doc fetch leaves the index missing Live Doc (the fetch loses that
+      // race every time). An index that silently omits one topic is worse than a missing one, which
+      // renderSkill has a fallback for.
+      .finally(refreshClaudeSkill);
+  }
 
   // Cleanup old cache entries on activation
   compileCache.cleanupOldEntries().catch(error => {
@@ -543,29 +546,38 @@ export function activate(ctx: vscode.ExtensionContext) {
   //      same requestId; the onDidReceiveMessage handler below looks the entry up and
   //      resolves / rejects this promise.
   //   4. A timeout rejects and removes the entry if no reply arrives, so a lost or hung
-  //      reply neither leaks a map entry nor hangs the caller forever.
+  //      reply neither leaks a map entry nor hangs the caller forever. It starts once the call
+  //      is posted, so it excludes opening a panel (which has its own readiness timeout) and the
+  //      user's answer to the terms dialog that a first panel waits for (see terms.ts).
   context.subscriptions.push(
     vscode.commands.registerCommand('makerchip.callIdeMethodWithResult', async (method: string, args: any[] = [], panelName?: string, createIfNeeded: boolean = false, timeoutMs: number = 10000, serverUrl?: string): Promise<any> => {
       const requestId = `req_${++requestCounter}`;
+      // Step 1: register the callbacks before the call is posted (step 2 below) so the
+      // reply handler (step 3) is guaranteed to find this entry.
       const resultPromise = new Promise<any>((resolve, reject) => {
-        // Step 1: register the callbacks before the call is posted (step 2 below) so the
-        // reply handler (step 3) is guaranteed to find this entry.
         pendingIdeResults.set(requestId, { resolve, reject });
-        // Step 4: safety net — if no reply arrives, reject and unregister. The default 10s suits
-        // synchronous IDE methods; callers awaiting a slow downstream op (e.g. a view RPC that
-        // runs a compile) pass a larger timeoutMs.
-        setTimeout(() => {
-          if (pendingIdeResults.has(requestId)) {
-            pendingIdeResults.delete(requestId);
-            console.error(`[callIdeMethodWithResult] Timeout for request ${requestId} (method: ${method})`);
-            reject(new Error(`Timeout waiting for IDE method '${method}' result. If a late result arrives it can be retrieved with the makerchip_get_late_reply tool.`));
-          }
-        }, timeoutMs);
       });
 
       // Step 2: post the call. callIDE is the single posting site (it also tracks compile
       // source); the requestId travels with the message for the webview to echo back.
-      await callIDE(method, args, panelName, createIfNeeded, requestId, serverUrl);
+      try {
+        await callIDE(method, args, panelName, createIfNeeded, requestId, serverUrl);
+      } catch (error) {
+        pendingIdeResults.delete(requestId);  // Never posted (e.g. no panel, or terms declined).
+        throw error;
+      }
+
+      // Step 4: safety net — if no reply arrives, reject and unregister. The default 10s suits
+      // synchronous IDE methods; callers awaiting a slow downstream op (e.g. a view RPC that
+      // runs a compile) pass a larger timeoutMs.
+      setTimeout(() => {
+        const pending = pendingIdeResults.get(requestId);
+        if (pending) {
+          pendingIdeResults.delete(requestId);
+          console.error(`[callIdeMethodWithResult] Timeout for request ${requestId} (method: ${method})`);
+          pending.reject(new Error(`Timeout waiting for IDE method '${method}' result. If a late result arrives it can be retrieved with the makerchip_get_late_reply tool.`));
+        }
+      }, timeoutMs);
 
       // Settled later by the 'ideResult'/'ideError' handler (step 3) or the timeout (step 4).
       return resultPromise;

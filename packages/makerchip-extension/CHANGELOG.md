@@ -8,6 +8,7 @@ uses [semantic versioning](https://semver.org/).
 
 ### Changed
 
+- Makerchip asks you to accept its terms when you first use it (e.g. compile), not at startup, where its dialog could collide with other extensions' sign-in prompts. Agent reference data downloads after you accept.
 - The "Run TT Flow" button (and agent tool) now shows the Tiny Tapeout logo, with Matt Venn's permission, instead of a chip.
 
 ### Fixed

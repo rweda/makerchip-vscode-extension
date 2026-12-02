@@ -18,6 +18,15 @@ but only the one that returned was followed by `source=server-envelope`, so the 
 the result. In auto mode, approval by the permission classifier presumably takes variable time. If
 the race persists, consider a longer default rather than per-call `minDurationMs`.
 
+A different signature on 2026-12-01 (installed 0.0.5, so no extension-side call logging): in the
+first turn of a fresh window, about 30 s after Makerchip activated, `makerchip_invoke_tool
+{describe: true}` hung 67 s until cancelled. The renderer logged `Running client tool:
+makerchipInvokeTool`, but the agent host logged no `client-dispatch` at all, so the result never got
+back from the extension host (or the call never reached it). A turn later, the identical call
+returned its catalog normally, as did larger `describe` batches (25 KB) and non-ASCII results, so the
+input was not the cause. Switching the model provider (Anthropic or Copilot) made no difference.
+Rerun with the call logging (6882e27) to tell "never reached the extension" from "lost after it".
+
 Remaining work: once the harness no longer loses quick results, remove the hold (in
 `registerMakerchipTool`) or default it to 0, decide whether `minDurationMs` is still worth keeping,
 and remove the guidance and the "Lost quick result" diagnosis from the skill.
