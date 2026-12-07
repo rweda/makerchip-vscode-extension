@@ -33,7 +33,7 @@ VS Code also installs the companion [TL-Verilog](https://marketplace.visualstudi
 
 **Compiling, Simulating, and Debugging:**
 1. Open a `.tlv` file
-2. Press `Ctrl+Shift+Enter`, click the Makerchip icon, or run "Makerchip: Compile/Simulate" from the command palette. (Use "Makerchip: Compile/Simulate in Panel..." to select or create named panels.)
+2. Press `Ctrl+Shift+Enter` (`Cmd+Shift+Enter` on a Mac), click the Makerchip icon, or run "Makerchip: Compile/Simulate" from the command palette. (Press `Ctrl+Alt+Enter` (`Cmd+Option+Enter` on a Mac) to compile into a new panel, or use "Makerchip: Compile/Simulate in Panel..." to select or create named panels.)
 3. Explore the results in the Makerchip panel's views: Log, Diagram (a live logic diagram), Waveform, Nav-TLV (navigable, expanded source), and VIZ (custom visualizations)
 
 **Making a chip with [Tiny Tapeout](https://tinytapeout.com):** in a project made from

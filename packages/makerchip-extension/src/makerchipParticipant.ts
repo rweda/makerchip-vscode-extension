@@ -39,7 +39,10 @@ export function registerMakerchipParticipant(context: vscode.ExtensionContext): 
       stream.markdown('- `@makerchip compile` - Compile and simulate the current TL-Verilog file\n');
       stream.markdown('- `@makerchip compile` - Same as run\n');
       stream.markdown('- `@makerchip help` - Show this help message\n\n');
-      stream.markdown('You can also use the keyboard shortcut **Ctrl+Shift+Enter** to quickly compile the current file.');
+      // Keys follow the OS of VS Code's UI, which is this one unless the extension runs remotely.
+      const key = vscode.env.remoteName ? '**Ctrl+Shift+Enter** (**Cmd+Shift+Enter** on a Mac)'
+        : `**${process.platform === 'darwin' ? 'Cmd' : 'Ctrl'}+Shift+Enter**`;
+      stream.markdown(`You can also use the keyboard shortcut ${key} to quickly compile the current file.`);
       
       return { metadata: { command: 'help' } };
     } else {

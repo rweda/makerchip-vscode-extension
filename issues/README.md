@@ -57,6 +57,7 @@ Stage other files explicitly (e.g. not `git commit -a`) while it has items.
 - [023: Help users see which Makerchip panel goes with which editor](023-pair-editors-with-panels.md)
 - [024: Link editor lines and Nav-TLV lines, as the Makerchip IDE does](024-editor-nav-tlv-line-linking.md)
 - [026: Reload a locked VCD when its file changes (`makerchip_load_vcd` `watch`)](026-load-vcd-watch.md)
+- [027: makerchip_compile times out silently while the IDE awaits terms acceptance](027-compile-timeout-awaiting-terms.md)
 
 ## Closed
 

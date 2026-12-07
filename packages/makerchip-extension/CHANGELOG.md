@@ -10,6 +10,8 @@ uses [semantic versioning](https://semver.org/).
 
 - Makerchip asks you to accept its terms when you first use it (e.g. compile), not at startup, where its dialog could collide with other extensions' sign-in prompts. Agent reference data downloads after you accept.
 - The "Run TT Flow" button (and agent tool) now shows the Tiny Tapeout logo, with Matt Venn's permission, instead of a chip.
+- On a Mac, compile with Cmd+Shift+Enter, and compile in a new panel with Cmd+Option+Enter, as is usual on a Mac (Ctrl+Shift+Enter and Ctrl+Option+Enter still work).
+- These shortcuts work only in TL-Verilog files (those with the Makerchip button), so elsewhere they are VS Code's again (e.g. "Insert Line Above"), as is Ctrl+Alt+Enter's "Replace All" while the find widget is open.
 
 ### Fixed
 

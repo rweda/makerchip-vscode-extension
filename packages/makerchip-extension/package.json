@@ -167,12 +167,24 @@
       {
         "command": "makerchip.compile",
         "key": "ctrl+shift+enter",
-        "when": "editorTextFocus"
+        "mac": "cmd+shift+enter",
+        "when": "editorTextFocus && (editorLangId == tlverilog || resourceExtname == .tlv)"
+      },
+      {
+        "command": "makerchip.compile",
+        "key": "ctrl+shift+enter",
+        "when": "editorTextFocus && (editorLangId == tlverilog || resourceExtname == .tlv) && isMac"
       },
       {
         "command": "makerchip.compileNew",
         "key": "ctrl+alt+enter",
-        "when": "editorTextFocus"
+        "mac": "cmd+alt+enter",
+        "when": "editorTextFocus && (editorLangId == tlverilog || resourceExtname == .tlv) && !findWidgetVisible"
+      },
+      {
+        "command": "makerchip.compileNew",
+        "key": "ctrl+alt+enter",
+        "when": "editorTextFocus && (editorLangId == tlverilog || resourceExtname == .tlv) && !findWidgetVisible && isMac"
       }
     ],
     "menus": {

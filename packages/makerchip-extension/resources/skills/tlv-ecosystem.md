@@ -248,4 +248,4 @@ These file names **exactly match** the mnemonics returned by `makerchip_get_avai
 
 The user interacts with the Makerchip extension as follow and may need your guidance on how to use it effectively:
 
-- **Keyboard Shortcut**: Press `Ctrl+Shift+Enter` to compile current file (in the "default" Makerchip webview, which opens if unavailable).
+- **Keyboard Shortcut**: Press `Ctrl+Shift+Enter` (`Cmd+Shift+Enter` on a Mac) to compile current file (in the "default" Makerchip webview, which opens if unavailable), or `Ctrl+Alt+Enter` (`Cmd+Option+Enter` on a Mac) to compile it into a new panel.
